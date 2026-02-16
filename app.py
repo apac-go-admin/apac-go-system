@@ -26,6 +26,11 @@ def create_app():
     app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)
     app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # 10MB max upload
     
+    # Garantir que o diretório do banco de dados exista
+    db_path = os.path.join(os.path.dirname(__file__), 'src/database')
+    if not os.path.exists(db_path):
+        os.makedirs(db_path)
+        
     # Inicializar banco de dados
     db.init_app(app)
     
