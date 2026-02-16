@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1B5E20">
+    <meta name="description" content="APAC-GO - Associação de Projeto e Apoio à Comunidade Goianense">
+    <title>APAC-GO - Sistema de Gestão</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%231B5E20' width='192' height='192'/><text x='50%' y='50%' font-size='80' font-weight='bold' fill='%23F9A825' text-anchor='middle' dominant-baseline='middle'>A</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Tela de Login -->
+        <div id="login-screen" class="screen active">
+            <div class="login-container">
+                <div class="logo-container">
+                    <div class="logo">APAC-GO</div>
+                    <p class="logo-subtitle">Associação de Projeto e Apoio à Comunidade Goianense</p>
+                </div>
+                
+                <form id="login-form" class="form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">Senha</label>
+                        <input type="password" id="login-password" placeholder="Sua senha" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+                </form>
+                
+                <div class="login-links">
+                    <a href="#" onclick="showCadastroPublico()">Cadastre-se</a>
+                    <a href="#" onclick="showRecuperarSenha()">Esqueci minha senha</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Cadastro Público -->
+        <div id="cadastro-screen" class="screen">
+            <div class="container">
+                <div class="header">
+                    <button class="btn-back" onclick="showLogin()">← Voltar</button>
+                    <h1>Cadastro de Membro</h1>
+                </div>
+                
+                <form id="cadastro-form" class="form">
+                    <div class="form-section">
+                        <h3>Dados Pessoais</h3>
+                        <div class="form-group">
+                            <label for="cad-nome">Nome Completo *</label>
+                            <input type="text" id="cad-nome" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-email">Email *</label>
+                                <input type="email" id="cad-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-telefone">Telefone</label>
+                                <input type="tel" id="cad-telefone">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-cpf">CPF</label>
+                                <input type="text" id="cad-cpf" placeholder="000.000.000-00">
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-rg">RG</label>
+                                <input type="text" id="cad-rg">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-data-nasc">Data de Nascimento</label>
+                                <input type="date" id="cad-data-nasc">
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-profissao">Profissão</label>
+                                <input type="text" id="cad-profissao">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Endereço</h3>
+                        <div class="form-group">
+                            <label for="cad-endereco">Logradouro</label>
+                            <input type="text" id="cad-endereco">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-numero">Número</label>
+                                <input type="text" id="cad-numero">
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-complemento">Complemento</label>
+                                <input type="text" id="cad-complemento">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-bairro">Bairro</label>
+                                <input type="text" id="cad-bairro">
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-cidade">Cidade</label>
+                                <input type="text" id="cad-cidade">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cad-estado">Estado</label>
+                                <select id="cad-estado">
+                                    <option value="">Selecione</option>
+                                    <option value="GO">Goiás</option>
+                                    <option value="SP">São Paulo</option>
+                                    <option value="MG">Minas Gerais</option>
+                                    <option value="DF">Distrito Federal</option>
+                                    <option value="MT">Mato Grosso</option>
+                                    <option value="MS">Mato Grosso do Sul</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cad-cep">CEP</label>
+                                <input type="text" id="cad-cep" placeholder="00000-000">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Cadastrar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tela de Recuperação de Senha -->
+        <div id="recuperar-screen" class="screen">
+            <div class="container">
+                <div class="header">
+                    <button class="btn-back" onclick="showLogin()">← Voltar</button>
+                    <h1>Recuperar Senha</h1>
+                </div>
+                
+                <form id="recuperar-form" class="form">
+                    <div class="form-group">
+                        <label for="recuperar-email">Email</label>
+                        <input type="email" id="recuperar-email" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Enviar Link de Recuperação</button>
+                </form>
+                
+                <p class="text-center">Um link será enviado para seu email para redefinir a senha.</p>
+            </div>
+        </div>
+
+        <!-- Tela Principal (Dashboard) -->
+        <div id="dashboard-screen" class="screen">
+            <nav class="navbar">
+                <div class="navbar-brand">APAC-GO</div>
+                <div class="navbar-menu">
+                    <button class="nav-item" onclick="showDashboard()">Dashboard</button>
+                    <button class="nav-item" onclick="showMembros()">Membros</button>
+                    <button class="nav-item" onclick="showNoticias()">Notícias</button>
+                    <button class="nav-item" onclick="showAdmins()">Administradores</button>
+                    <button class="nav-item" onclick="logout()">Sair</button>
+                </div>
+            </nav>
+            
+            <div class="container">
+                <!-- Dashboard -->
+                <div id="dashboard-content" class="content-section active">
+                    <h1>Dashboard</h1>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total de Membros</h3>
+                            <p class="stat-value" id="stat-total-membros">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Membros Aprovados</h3>
+                            <p class="stat-value" id="stat-aprovados">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Pendentes de Aprovação</h3>
+                            <p class="stat-value" id="stat-pendentes">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Membros Ativos</h3>
+                            <p class="stat-value" id="stat-ativos">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Membros -->
+                <div id="membros-content" class="content-section">
+                    <div class="header">
+                        <h1>Gerenciar Membros</h1>
+                        <div class="header-actions">
+                            <input type="text" id="membros-busca" placeholder="Buscar membro..." class="search-input">
+                            <button class="btn btn-secondary" onclick="showAdicionarMembro()">+ Adicionar Membro</button>
+                            <button class="btn btn-secondary" onclick="exportarMembrosJSON()">📥 Exportar JSON</button>
+                            <button class="btn btn-secondary" onclick="exportarMembrosXML()">📥 Exportar XML</button>
+                        </div>
+                    </div>
+                    
+                    <div id="membros-list" class="membros-list"></div>
+                </div>
+
+                <!-- Notícias -->
+                <div id="noticias-content" class="content-section">
+                    <div class="header">
+                        <h1>Gerenciar Notícias</h1>
+                        <button class="btn btn-primary" onclick="showAdicionarNoticia()">+ Nova Notícia</button>
+                    </div>
+                    
+                    <div id="noticias-list" class="noticias-list"></div>
+                </div>
+
+                <!-- Administradores -->
+                <div id="admins-content" class="content-section">
+                    <div class="header">
+                        <h1>Gerenciar Administradores</h1>
+                        <button class="btn btn-primary" onclick="showAdicionarAdmin()">+ Novo Admin</button>
+                    </div>
+                    
+                    <div id="admins-list" class="admins-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para Adicionar/Editar Membro -->
+        <div id="modal-membro" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-membro-title">Adicionar Membro</h2>
+                    <button class="modal-close" onclick="closeModalMembro()">×</button>
+                </div>
+                <form id="form-membro" class="form">
+                    <div class="form-group">
+                        <label for="form-membro-nome">Nome *</label>
+                        <input type="text" id="form-membro-nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="form-membro-email">Email *</label>
+                        <input type="email" id="form-membro-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="form-membro-telefone">Telefone</label>
+                        <input type="tel" id="form-membro-telefone">
+                    </div>
+                    <div class="form-group">
+                        <label for="form-membro-cpf">CPF</label>
+                        <input type="text" id="form-membro-cpf">
+                    </div>
+                    <div class="form-group">
+                        <label for="form-membro-cidade">Cidade</label>
+                        <input type="text" id="form-membro-cidade">
+                    </div>
+                    <div class="form-group">
+                        <label for="form-membro-estado">Estado</label>
+                        <input type="text" id="form-membro-estado">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
