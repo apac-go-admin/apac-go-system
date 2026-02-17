@@ -3,8 +3,46 @@ from src.models import db
 from src.models.noticia import Noticia
 from src.models.admin import Admin
 from datetime import datetime
+import os
+from werkzeug.utils import secure_filename
+from PIL import Image
+import io
 
 noticias_bp = Blueprint('noticias', __name__)
+
+# Configurações de upload
+UPLOAD_FOLDER = 'src/static/uploads/noticias'
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
+
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def save_image(file):
+    """Salva a imagem otimizada no servidor"""
+    if file and allowed_file(file.filename):
+        if len(file.read()) > MAX_FILE_SIZE:
+            file.seek(0)
+            return None
+        
+        file.seek(0)
+        filename = secure_filename(file.filename)
+        timestamp = datetime.utcnow().strftime('%Y%m%d%H%M%S')
+        filename = f"{timestamp}_{filename}"
+        
+        # Otimizar imagem
+        try:
+            img = Image.open(file)
+            img.thumbnail((800, 600))
+            filepath = os.path.join(UPLOAD_FOLDER, filename)
+            img.save(filepath, 'JPEG', quality=85)
+            return f'/static/uploads/noticias/{filename}'
+        except:
+            return None
+    return None
 
 def require_admin():
     """Verifica se o usuário é administrador"""
@@ -40,25 +78,45 @@ def obter_noticia(id):
 
 @noticias_bp.route('/noticias', methods=['POST'])
 def criar_noticia():
-    """Cria uma nova notícia"""
+    """Cria uma nova notícia com imagem"""
     admin, error = require_admin()
     if error:
         return error
     
-    data = request.get_json()
+    # Verificar se é form-data (com arquivo) ou JSON
+    if 'titulo' in request.form:
+        # Form-data com arquivo
+        titulo = request.form.get('titulo')
+        subtitulo = request.form.get('subtitulo')
+        conteudo = request.form.get('conteudo')
+        publicada = request.form.get('publicada', 'false').lower() == 'true'
+        imagem_path = None
+        
+        if 'imagem' in request.files:
+            file = request.files['imagem']
+            imagem_path = save_image(file)
+    else:
+        # JSON
+        data = request.get_json()
+        titulo = data.get('titulo')
+        subtitulo = data.get('subtitulo')
+        conteudo = data.get('conteudo')
+        publicada = data.get('publicada', False)
+        imagem_path = data.get('imagem')
     
-    if not data.get('titulo') or not data.get('conteudo'):
+    if not titulo or not conteudo:
         return jsonify({'error': 'Título e conteúdo são obrigatórios'}), 400
     
     noticia = Noticia(
-        titulo=data.get('titulo'),
-        subtitulo=data.get('subtitulo'),
-        conteudo=data.get('conteudo'),
+        titulo=titulo,
+        subtitulo=subtitulo,
+        conteudo=conteudo,
         autor_id=admin.id,
-        publicada=data.get('publicada', False)
+        publicada=publicada,
+        imagem=imagem_path
     )
     
-    if data.get('publicada'):
+    if publicada:
         noticia.data_publicacao = datetime.utcnow()
     
     db.session.add(noticia)
@@ -77,17 +135,31 @@ def atualizar_noticia(id):
     if not noticia:
         return jsonify({'error': 'Notícia não encontrada'}), 404
     
-    data = request.get_json()
+    if 'titulo' in request.form:
+        noticia.titulo = request.form.get('titulo', noticia.titulo)
+        noticia.subtitulo = request.form.get('subtitulo', noticia.subtitulo)
+        noticia.conteudo = request.form.get('conteudo', noticia.conteudo)
+        publicada = request.form.get('publicada', 'false').lower() == 'true'
+        
+        if 'imagem' in request.files:
+            file = request.files['imagem']
+            imagem_path = save_image(file)
+            if imagem_path:
+                noticia.imagem = imagem_path
+    else:
+        data = request.get_json()
+        noticia.titulo = data.get('titulo', noticia.titulo)
+        noticia.subtitulo = data.get('subtitulo', noticia.subtitulo)
+        noticia.conteudo = data.get('conteudo', noticia.conteudo)
+        publicada = data.get('publicada', noticia.publicada)
+        
+        if 'imagem' in data:
+            noticia.imagem = data.get('imagem')
     
-    noticia.titulo = data.get('titulo', noticia.titulo)
-    noticia.subtitulo = data.get('subtitulo', noticia.subtitulo)
-    noticia.conteudo = data.get('conteudo', noticia.conteudo)
-    
-    # Se publicar
-    if data.get('publicada') and not noticia.publicada:
+    if publicada and not noticia.publicada:
         noticia.publicada = True
         noticia.data_publicacao = datetime.utcnow()
-    elif not data.get('publicada') and noticia.publicada:
+    elif not publicada and noticia.publicada:
         noticia.publicada = False
         noticia.data_publicacao = None
     

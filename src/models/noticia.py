@@ -16,6 +16,7 @@ class Noticia(db.Model):
     data_atualizacao = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     visualizacoes = db.Column(db.Integer, default=0)
+    imagem = db.Column(db.String(500))  # Caminho da imagem
     
     def to_dict(self):
         return {
@@ -28,7 +29,8 @@ class Noticia(db.Model):
             'data_criacao': self.data_criacao.isoformat() if self.data_criacao else None,
             'data_publicacao': self.data_publicacao.isoformat() if self.data_publicacao else None,
             'data_atualizacao': self.data_atualizacao.isoformat() if self.data_atualizacao else None,
-            'visualizacoes': self.visualizacoes
+            'visualizacoes': self.visualizacoes,
+            'imagem': self.imagem
         }
     
     def __repr__(self):

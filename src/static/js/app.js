@@ -667,3 +667,90 @@ function registerServiceWorker() {
         });
     }
 }
+
+// Função para criar/editar notícia com imagem
+function showFormNoticia(noticia = null) {
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>${noticia ? 'Editar Notícia' : 'Nova Notícia'}</h2>
+                <button class="btn-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+            </div>
+            <form id="form-noticia" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Título *</label>
+                    <input type="text" name="titulo" value="${noticia?.titulo || ''}" required>
+                </div>
+                <div class="form-group">
+                    <label>Subtítulo</label>
+                    <input type="text" name="subtitulo" value="${noticia?.subtitulo || ''}">
+                </div>
+                <div class="form-group">
+                    <label>Conteúdo *</label>
+                    <textarea name="conteudo" required>${noticia?.conteudo || ''}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Imagem da Notícia</label>
+                    <input type="file" name="imagem" accept="image/*">
+                    ${noticia?.imagem ? `<p style="font-size: 12px; color: #666;">Imagem atual: ${noticia.imagem}</p>` : ''}
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="publicada" ${noticia?.publicada ? 'checked' : ''}>
+                        Publicar agora
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar Notícia</button>
+                    <button type="button" class="btn-secondary" onclick="this.closest('.modal-overlay').remove()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    
+    document.getElementById('form-noticia').addEventListener('submit', (e) => {
+        handleSalvarNoticia(e, noticia?.id, modal);
+    });
+}
+
+async function handleSalvarNoticia(e, noticiaId = null, modal) {
+    e.preventDefault();
+    
+    const formData = new FormData(document.getElementById('form-noticia'));
+    
+    try {
+        const url = noticiaId ? `/api/noticias/${noticiaId}` : '/api/noticias';
+        const method = noticiaId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
+            body: formData
+        });
+        
+        if (response.ok) {
+            showAlert(noticiaId ? 'Notícia atualizada!' : 'Notícia criada!', 'success');
+            modal.remove();
+            loadNoticias();
+        } else {
+            const data = await response.json();
+            showAlert(data.error || 'Erro ao salvar notícia', 'error');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        showAlert('Erro ao conectar ao servidor', 'error');
+    }
+}
+
+function editarNoticia(id) {
+    const noticia = app.noticias.find(n => n.id === id);
+    if (noticia) {
+        showFormNoticia(noticia);
+    }
+}
+
+function showAdicionarNoticia() {
+    showFormNoticia();
+}
